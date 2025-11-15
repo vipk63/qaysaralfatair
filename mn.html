@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>منيو قيصر الفطائر — نسخة محلية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f14;--card:#0f1720;--muted:#9aa3ad;--accent:#ffd166}
+*{box-sizing:border-box;font-family:'Cairo',sans-serif}
+body{margin:0;background:linear-gradient(180deg,#050708 0%,#08111a 60%);color:#e6eef6;min-height:100vh}
+header{padding:28px 24px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:12px}
+.brand{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,#1f2937,#111827);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:20px;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+h1{margin:0;font-size:20px}
+.controls{margin-left:auto;display:flex;gap:12px;align-items:center}
+.input,select{background:#071019;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--muted)}
+main{padding:12px 24px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;overflow:hidden;padding:14px;position:relative;border:1px solid rgba(255,255,255,0.03);opacity:0;transform:translateY(20px);transition:all .5s ease;cursor:pointer;}
+.card.visible{opacity:1;transform:translateY(0);}
+.imgwrap{width:100%;height:150px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(180deg,#10151a,#081018);display:flex;align-items:center;justify-content:center}
+.imgwrap img{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{margin:10px 0 4px;font-size:16px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:10px;font-weight:600}
+.bg-shapes{position:fixed;left:20px;top:20vh;z-index:0;pointer-events:none}
+.shape{width:260px;height:180px;border-radius:40%;filter:blur(60px);opacity:.22;transform:translateZ(0)}
+.shape.a{background:radial-gradient(circle at 20% 20%, #ffd166, transparent 40%);}
+.shape.b{background:radial-gradient(circle at 60% 40%, #06d6a0, transparent 40%);margin-top:120px;margin-left:60px}
+footer{padding:22px 24px;color:var(--muted);font-size:13px}
+@media (max-width:600px){.imgwrap{height:120px}.brand{width:52px;height:52px}}
+
+/* Modal */
+.modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.7);align-items:center;justify-content:center;padding:20px}
+.modal-content{background:var(--card);border-radius:14px;padding:20px;max-width:500px;width:100%;position:relative;color:#fff;overflow:auto;max-height:90vh}
+.modal-content img{width:100%;border-radius:12px;margin-bottom:12px}
+.modal-content h2{margin:0 0 8px;font-size:20px}
+.modal-content .meta-detail{font-size:14px;color:var(--muted);margin-bottom:8px}
+.modal-close{position:absolute;top:10px;right:15px;font-size:20px;font-weight:bold;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="bg-shapes" aria-hidden>
+  <div class="shape a"></div>
+  <div class="shape b"></div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="brand">ق</div>
+    <div>
+      <h1>منيو قيصر الفطائر</h1>
+      <div style="font-size:12px;color:var(--muted)">قائمة المنتجات مع السعرات والصور والأحجام</div>
+    </div>
+  </div>
+  <div class="controls">
+    <input id="search" class="input" placeholder="ابحث باسم الصنف..." />
+    <select id="cat" class="input">
+      <option value="">كل الأقسام</option>
+      <option value="اطباق راسية - Vertical Plates">اطباق راسية - Vertical Plates</option>
+      
+      <option value="برجر - Burger">برجر - Burger</option>
+      <option value="المشاوي - Grills">المشاوي - Grills</option>
+      <option value="بيتزا - Pizza">بيتزا - Pizza</option>
+      <option value="شاورما - Shawarma">شاورما - Shawarma</option>
+      <option value="اطباق جانبية - Side Dishes">اطباق جانبية - Side Dishes</option>
+      <option value="فطائر - Pies">فطائر - Pies</option>
+      <option value="المشروبات - Drinks">المشروبات - Drinks</option>
+      <option value="صوص - Sauce">صوص - Sauce</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <section id="grid" class="grid"></section>
+</main>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close">&times;</span>
+    <img id="modal-img" src="" alt="">
+    <h2 id="modal-title"></h2>
+    <div class="meta-detail" id="modal-category"></div>
+    <div class="meta-detail" id="modal-sizes"></div>
+    <div class="meta-detail" id="modal-calories"></div>
+  </div>
+</div>
+
+<footer>لتعديل البيانات: قم بتعديل ملف البيانات المحلي (menu.json) وضع الصور في مجلد images/.</footer>
+
+<script>
+// بيانات المنتجات
+const menuData = [
+// المشروبات 
+  {"name":"Isfahani Special","arabic_name":"اصفهاني سبشيل","category":"المشروبات - Drinks","calories":500,"image":"isfahani.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Avocado Special","arabic_name":"افكادو سبشيل","category":"المشروبات - Drinks","calories":360,"image":"avocado.jpg","sizes":{"صغير":10,"كبير":15}},
+   {"name":"Isfahani Special","arabic_name":"اصفهاني سبشيل","category":"المشروبات - Drinks","calories":500,"image":"isfahani.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Avocado Special","arabic_name":"افكادو سبشيل","category":"المشروبات - Drinks","calories":360,"image":"avocado.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Pineapple","arabic_name":"انناس","category":"المشروبات - Drinks","calories":200,"image":"pineapple.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Orange Blender","arabic_name":"برتقال خلاط","category":"المشروبات - Drinks","calories":180,"image":"orange_blender.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Orange Press","arabic_name":"برتقال كبس","category":"المشروبات - Drinks","calories":180,"image":"orange_press.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Orange With Lemon","arabic_name":"برتقال مع ليمون","category":"المشروبات - Drinks","calories":180,"image":"orange_lemon.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Arisi Special","arabic_name":"عرايسي سبشيل","category":"المشروبات - Drinks","calories":220,"image":"arisi_special.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Red Apple","arabic_name":"تفاح احمر","category":"المشروبات - Drinks","calories":160,"image":"red_apple.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Guava","arabic_name":"جوافة","category":"المشروبات - Drinks","calories":200,"image":"guava.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Guava Milk","arabic_name":"جوافة حليب","category":"المشروبات - Drinks","calories":250,"image":"guava_milk.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Guava Shake Classic","arabic_name":"جوافة شيك كلاسك","category":"المشروبات - Drinks","calories":280,"image":"guava_shake.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Pomegranate","arabic_name":"رمان","category":"المشروبات - Drinks","calories":150,"image":"pomegranate.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Champagne","arabic_name":"شامنبانيا","category":"المشروبات - Drinks","calories":200,"image":"champagne.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Shaqf","arabic_name":"شقف","category":"المشروبات - Drinks","calories":200,"image":"shaqf.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Cantaloupe","arabic_name":"شمام","category":"المشروبات - Drinks","calories":160,"image":"cantaloupe.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Layers","arabic_name":"طبقات","category":"المشروبات - Drinks","calories":220,"image":"layers.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Pepsi","arabic_name":"ببسي","category":"المشروبات - Drinks","calories":150,"image":"pepsi.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Strawberry","arabic_name":"فراولة","category":"المشروبات - Drinks","calories":180,"image":"strawberry.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Strawberry With Milk","arabic_name":"فراولة بالحليب","category":"المشروبات - Drinks","calories":200,"image":"strawberry_milk.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Strawberry Shake Classic","arabic_name":"فراولة شيك كلاسيك","category":"المشروبات - Drinks","calories":220,"image":"strawberry_shake.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Strawberry With Pomegranate","arabic_name":"فراولة مع رمان","category":"المشروبات - Drinks","calories":210,"image":"strawberry_pomegranate.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Strawberry and Avo Kad","arabic_name":"فراولة و افو كاد","category":"المشروبات - Drinks","calories":230,"image":"strawberry_avo.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Cocktail","arabic_name":"كوكتيل","category":"المشروبات - Drinks","calories":180,"image":"cocktail.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Kiwi","arabic_name":"كيوي","category":"المشروبات - Drinks","calories":150,"image":"kiwi.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Lemon","arabic_name":"ليمون","category":"المشروبات - Drinks","calories":100,"image":"lemon.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Lemon Mint","arabic_name":"ليمون نعناع","category":"المشروبات - Drinks","calories":120,"image":"lemon_mint.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Water","arabic_name":"ماء","category":"المشروبات - Drinks","calories":0,"image":"water.jpg","sizes":{"صغير":5,"كبير":10}},
+  {"name":"Mango","arabic_name":"مانجو","category":"المشروبات - Drinks","calories":200,"image":"mango.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Mango Milk","arabic_name":"مانجو حليب","category":"المشروبات - Drinks","calories":250,"image":"mango_milk.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Mango Shake Classic","arabic_name":"مانجو شيك كلاسيك","category":"المشروبات - Drinks","calories":280,"image":"mango_shake.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Mango With Avocado","arabic_name":"مانجو مع افوكادو","category":"المشروبات - Drinks","calories":300,"image":"mango_avocado.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Mango With Ice Cream","arabic_name":"مانجو مع ايس كريم","category":"المشروبات - Drinks","calories":350,"image":"mango_ice_cream.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Banana With Guava","arabic_name":"موز بالجوافة","category":"المشروبات - Drinks","calories":220,"image":"banana_guava.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Banana With Milk","arabic_name":"موز بالحليب","category":"المشروبات - Drinks","calories":230,"image":"banana_milk.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Banana Shake Classic","arabic_name":"موز شيك كلاسيك","category":"المشروبات - Drinks","calories":250,"image":"banana_shake.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Milk Check Classic","arabic_name":"ميلك تشك كلاسيك","category":"المشروبات - Drinks","calories":280,"image":"milk_check.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Seven Up","arabic_name":"سفن اب","category":"المشروبات - Drinks","calories":150,"image":"sevenup.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Citrus","arabic_name":"حمضيات","category":"المشروبات - Drinks","calories":150,"image":"citrus.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Seven Up Diet","arabic_name":"سفن اب دايت","category":"المشروبات - Drinks","calories":0,"image":"sevenup_diet.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Pepsi Diet","arabic_name":"ببسي دايت","category":"المشروبات - Drinks","calories":0,"image":"pepsi_diet.jpg","sizes":{"صغير":10,"كبير":15}},
+  //المشاوي 
+   {"name":"Chicken Owsal","arabic_name":"اوصال دجاج","category":"المشاوي - Grills","calories":0,"image":"owsal1.jpg","sizes":{}},
+  {"name":"Chicken Owsal","arabic_name":"اوصال دجاج","category":"المشاوي - Grills","calories":0,"image":"owsal2.jpg","sizes":{}},
+  {"name":"Chicken Owsal","arabic_name":"اوصال دجاج","category":"المشاوي - Grills","calories":0,"image":"owsal3.jpg","sizes":{}},
+  {"name":"Shish Tawook","arabic_name":"شيش طاووق","category":"المشاوي - Grills","calories":0,"image":"tawook1.jpg","sizes":{}},
+  {"name":"Shish Tawook","arabic_name":"شيش طاووق","category":"المشاوي - Grills","calories":0,"image":"tawook2.jpg","sizes":{}},
+  {"name":"Chicken Kebab","arabic_name":"كباب دجاج","category":"المشاوي - Grills","calories":0,"image":"kebab1.jpg","sizes":{}},
+  {"name":"Chicken Kebab","arabic_name":"كباب دجاج","category":"المشاوي - Grills","calories":0,"image":"kebab2.jpg","sizes":{}},
+  {"name":"Chicken Kebab","arabic_name":"كباب دجاج","category":"المشاوي - Grills","calories":0,"image":"kebab3.jpg","sizes":{}},
+  {"name":"Half Grilled Chicken","arabic_name":"نص دجاج على الفحم","category":"المشاوي - Grills","calories":0,"image":"half_chicken.jpg","sizes":{}},
+  {"name":"Grills Plate","arabic_name":"صحن مشويات","category":"المشاوي - Grills","calories":0,"image":"plate1.jpg","sizes":{}},
+  {"name":"Mixed Grill","arabic_name":"مشكل مشويات","category":"المشاوي - Grills","calories":0,"image":"mixed1.jpg","sizes":{}},
+  {"name":"Mixed Grill Espanol","arabic_name":"مشكل مشويات اسبانيول","category":"المشاوي - Grills","calories":0,"image":"mixed_espanol.jpg","sizes":{}},
+  {"name":"Mixed Grill Kaiser","arabic_name":"مشكل مشويات القيصر","category":"المشاوي - Grills","calories":0,"image":"mixed_kaiser.jpg","sizes":{}},
+  {"name":"Mixed Grill Roma","arabic_name":"مشكل مشويات روما","category":"المشاوي - Grills","calories":0,"image":"mixed_roma.jpg","sizes":{}},
+  {"name":"Mixed Grill Arabic","arabic_name":"مشكل مشويات عربي","category":"المشاوي - Grills","calories":0,"image":"mixed_arabic.jpg","sizes":{}},
+  {"name":"Chicken Kebab Sandwich","arabic_name":"ساندوتش كباب دجاج","category":"المشاوي - Grills","calories":0,"image":"kebab_sandwich.jpg","sizes":{}},
+  {"name":"Chicken Kebab Cheese Sandwich","arabic_name":"ساندوتش كباب دجاج جبن","category":"المشاوي - Grills","calories":0,"image":"kebab_cheese.jpg","sizes":{}},
+  {"name":"Chicken Owsal Sandwich","arabic_name":"ساندوتش اوصال دجاج","category":"المشاوي - Grills","calories":0,"image":"owsal_sandwich.jpg","sizes":{}},
+  {"name":"Chicken Owsal Cheese Sandwich","arabic_name":"ساندوتش اوصال دجاج جبن","category":"المشاوي - Grills","calories":0,"image":"owsal_cheese.jpg","sizes":{}},
+  //شاورما 
+   {"name":"Shawarma","arabic_name":"شاورما","category":"شاورما - Shawarma","calories":0,"image":"shawarma.jpg","sizes":{}},
+  {"name":"Cheese Shawarma","arabic_name":"شاورما جبن","category":"شاورما - Shawarma","calories":0,"image":"cheese_shawarma.jpg","sizes":{}},
+  {"name":"Mix Shawarma","arabic_name":"شاورما خلطة","category":"شاورما - Shawarma","calories":0,"image":"mix_shawarma.jpg","sizes":{}},
+  {"name":"Rocket Shawarma","arabic_name":"شاورما صاروخ","category":"شاورما - Shawarma","calories":0,"image":"rocket_shawarma.jpg","sizes":{}},
+  {"name":"Cheese Rocket Shawarma","arabic_name":"شاورا صاروخ جبن","category":"شاورما - Shawarma","calories":0,"image":"cheese_rocket_shawarma.jpg","sizes":{}},
+  {"name":"Shawarma Plate","arabic_name":"شاورما  صحن","category":"شاورما - Shawarma","calories":0,"image":"shawarma_plate.jpg","sizes":{}},
+  {"name":"Arabic Shawarma","arabic_name":"شاورما عربي","category":"شاورما - Shawarma","calories":0,"image":"arabic_shawarma.jpg","sizes":{}},
+  {"name":"Spicy Arabic Shawarma","arabic_name":"شاورما عربي  حراق","category":"شاورما - Shawarma","calories":0,"image":"spicy_arabic_shawarma.jpg","sizes":{}},
+  {"name":"Double Arabic Shawarma (Small)","arabic_name":"شاورما عربي دبل  صغير","category":"شاورما - Shawarma","calories":0,"image":"double_arabic_small.jpg","sizes":{}},
+  {"name":"Mixed Caesar Shawarma","arabic_name":"شاورما مشكل القيصر","category":"شاورما - Shawarma","calories":0,"image":"caesar_mix_shawarma.jpg","sizes":{}},
+  {"name":"Rocket Mix Shawarma","arabic_name":"صاروخ خلطة","category":"شاورما - Shawarma","calories":0,"image":"mix_rocket_shawarma.jpg","sizes":{}},
+  {"name":"Shawarma Fries","arabic_name":"فرايز شاورما","category":"شاورما - Shawarma","calories":0,"image":"shawarma_fries.jpg","sizes":{}},
+  {"name":"Arabic Shawarma Box","arabic_name":"بوكس شورما العربي","category":"شاورما - Shawarma","calories":0,"image":"arabic_shawarma_box.jpg","sizes":{}},
+  {"name":"Double Arabic Shawarma (Large)","arabic_name":"شاورما عربي دبل كبير","category":"شاورما - Shawarma","calories":0,"image":"double_arabic_large.jpg","sizes":{}},
+  //اطباق جانبية 
+   {"name":"Fries","arabic_name":"بطاطس","category":"اطباق جانبية - Side Dishes","calories":250,"image":"fries.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Spiced Fries","arabic_name":"بطاطس بالبهارات الخاصة","category":"اطباق جانبية - Side Dishes","calories":260,"image":"spiced_fries.jpg","sizes":{"صغير":12,"كبير":18}},
+  {"name":"Cheese Fries","arabic_name":"بطاطس جبن","category":"اطباق جانبية - Side Dishes","calories":280,"image":"cheese_fries.jpg","sizes":{"صغير":15,"كبير":20}},
+  {"name":"Grilled Fries","arabic_name":"فرايز مشوي","category":"اطباق جانبية - Side Dishes","calories":220,"image":"grilled_fries.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Mixed Fries","arabic_name":"فرايز مكس","category":"اطباق جانبية - Side Dishes","calories":300,"image":"mixed_fries.jpg","sizes":{"صغير":12,"كبير":18}},
+  {"name":"Chicken Fries","arabic_name":"فرايز تشيكن","category":"اطباق جانبية - Side Dishes","calories":350,"image":"chicken_fries.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Hummus","arabic_name":"حمص","category":"اطباق جانبية - Side Dishes","calories":180,"image":"hummus.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Olive Salad","arabic_name":"سلطة زيتون","category":"اطباق جانبية - Side Dishes","calories":100,"image":"olive_salad.jpg","sizes":{"صغير":8,"كبير":12}},
+  {"name":"Russian Cabbage Salad","arabic_name":"سلطة ملفوف روسي","category":"اطباق جانبية - Side Dishes","calories":120,"image":"russian_cabbage.jpg","sizes":{"صغير":8,"كبير":12}},
+  {"name":"Appetizer Mix","arabic_name":"تشكيلة مقبلات","category":"اطباق جانبية - Side Dishes","calories":200,"image":"appetizer_mix.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Moutabal","arabic_name":"متبل","category":"اطباق جانبية - Side Dishes","calories":150,"image":"moutabal.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Baba Ghanoush","arabic_name":"بابا غنوج","category":"اطباق جانبية - Side Dishes","calories":180,"image":"baba_ghanoush.jpg","sizes":{"صغير":10,"كبير":15}},
+  //فطائر
+   {"name":"Mixed Pie Plate","arabic_name":"صحن مشكل فطائر","category":"فطائر - Pies","calories":400,"image":"mixed_pie_plate.jpg","sizes":{"صغير":25,"كبير":45}},
+  {"name":"Eastern Mixed Pies","arabic_name":"مشكل فطائر الشرق","category":"فطائر - Pies","calories":420,"image":"eastern_mixed.jpg","sizes":{"صغير":25,"كبير":45}},
+  {"name":"Caesar Mixed Pies","arabic_name":"مشكل فطائر القيصر","category":"فطائر - Pies","calories":430,"image":"caesar_mixed.jpg","sizes":{"صغير":25,"كبير":45}},
+  {"name":"Cheese & Olive","arabic_name":"جبن زيتون","category":"فطائر - Pies","calories":250,"image":"cheese_olive.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Cheese & Olive Thyme","arabic_name":"جبن زيتون زعتر","category":"فطائر - Pies","calories":260,"image":"cheese_olive_thyme.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Cinnamon Cheese","arabic_name":"جبن كرفت","category":"فطائر - Pies","calories":270,"image":"cinnamon_cheese.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Cheese Nuts & Honey","arabic_name":"جبن مكسرت وعسل","category":"فطائر - Pies","calories":300,"image":"cheese_nuts_honey.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Cheese Mozzarella Honey","arabic_name":"جبن موزارللا عسل","category":"فطائر - Pies","calories":320,"image":"cheese_mozzarella_honey.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Cheese & Egg Round","arabic_name":"جبن وبيض مدور","category":"فطائر - Pies","calories":280,"image":"cheese_egg_round.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Spinach","arabic_name":"سبانخ","category":"فطائر - Pies","calories":220,"image":"spinach.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Spinach & Egg","arabic_name":"سبانخ بيض","category":"فطائر - Pies","calories":240,"image":"spinach_egg.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Spinach & Cheese","arabic_name":"سبانخ جبن","category":"فطائر - Pies","calories":260,"image":"spinach_cheese.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Spinach & Veggies","arabic_name":"سبانخ خضار","category":"فطائر - Pies","calories":250,"image":"spinach_veggies.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Spinach & Chicken","arabic_name":"سبانخ دجاج","category":"فطائر - Pies","calories":300,"image":"spinach_chicken.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Spinach & Labneh","arabic_name":"سبانخ لبنة","category":"فطائر - Pies","calories":280,"image":"spinach_labneh.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Tuna Arayes","arabic_name":"عرايس تونة","category":"فطائر - Pies","calories":350,"image":"tuna_arayes.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Chicken Arayes","arabic_name":"عرايس دجاج","category":"فطائر - Pies","calories":360,"image":"chicken_arayes.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Bird Nest Honey","arabic_name":"عش البلبل بالعسل","category":"فطائر - Pies","calories":300,"image":"bird_nest_honey.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Bird Nest Nuts & Honey","arabic_name":"عش البلبل بالمكسرات والعسل","category":"فطائر - Pies","calories":320,"image":"bird_nest_nuts_honey.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Double Oven Burger Pie","arabic_name":"فطيرة برجر دبل فرن","category":"فطائر - Pies","calories":400,"image":"double_oven_burger_pie.jpg","sizes":{"صغير":25,"كبير":35}},
+  {"name":"Shawarma Pie","arabic_name":"فطيرة شاورما","category":"فطائر - Pies","calories":380,"image":"shawarma_pie.jpg","sizes":{"صغير":25,"كبير":35}},
+  {"name":"Caesar Shawarma Pie","arabic_name":"فطيرة شاورما القيصر","category":"فطائر - Pies","calories":400,"image":"caesar_shawarma_pie.jpg","sizes":{"صغير":25,"كبير":35}},
+  {"name":"Chicken Pie with Cheese","arabic_name":"فطيرة مسحب جبن","category":"فطائر - Pies","calories":350,"image":"chicken_cheese_pie.jpg","sizes":{"صغير":20,"كبير":30}},
+  {"name":"Cinnamon Cheese Honey","arabic_name":"كرفة جبن عسل","category":"فطائر - Pies","calories":320,"image":"cinnamon_cheese_honey.jpg","sizes":{"صغير":15,"كبير":25}},
+  {"name":"Labneh","arabic_name":"لبنة","category":"فطائر - Pies","calories":200,"image":"labneh.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh & Egg","arabic_name":"لبنة بيض","category":"فطائر - Pies","calories":220,"image":"labneh_egg.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh & Cheese","arabic_name":"لبنة جبن","category":"فطائر - Pies","calories":240,"image":"labneh_cheese.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh & Thyme","arabic_name":"لبنة زعتر","category":"فطائر - Pies","calories":220,"image":"labneh_thyme.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh & Olive","arabic_name":"لبنة زيتون","category":"فطائر - Pies","calories":230,"image":"labneh_olive.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh & Honey","arabic_name":"لبنة عسل","category":"فطائر - Pies","calories":250,"image":"labneh_honey.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Round Labneh Honey","arabic_name":"لبنة عسل مدور","category":"فطائر - Pies","calories":260,"image":"round_labneh_honey.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh & Nuts","arabic_name":"لبنة ومكسرات","category":"فطائر - Pies","calories":280,"image":"labneh_nuts.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh Nuts & Honey","arabic_name":"لبنة ومكسرات وعسل","category":"فطائر - Pies","calories":300,"image":"labneh_nuts_honey.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Chicken Pie","arabic_name":"دجاج","category":"فطائر - Pies","calories":350,"image":"chicken_pie.jpg","sizes":{"صغير":20,"كبير":30}},
+  {"name":"Thyme","arabic_name":"زعتر","category":"فطائر - Pies","calories":200,"image":"thyme.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Thyme & Egg","arabic_name":"زعتر بيض","category":"فطائر - Pies","calories":220,"image":"thyme_egg.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Fayrouz","arabic_name":"فيروز","category":"فطائر - Pies","calories":200,"image":"fayrouz.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Cheese","arabic_name":"جبن","category":"فطائر - Pies","calories":250,"image":"cheese.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Cheese & Honey","arabic_name":"جبن عسل","category":"فطائر - Pies","calories":280,"image":"cheese_honey.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Cheese & Thyme","arabic_name":"جبن  زعتر","category":"فطائر - Pies","calories":260,"image":"cheese_thyme.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Cheese & Tomato","arabic_name":"جبن طماط","category":"فطائر - Pies","calories":250,"image":"cheese_tomato.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Cheese & Chicken","arabic_name":"جبن دجاج","category":"فطائر - Pies","calories":300,"image":"cheese_chicken.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Cheese & Meat","arabic_name":"جبن لحم","category":"فطائر - Pies","calories":320,"image":"cheese_meat.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Round Cheese","arabic_name":"جبن مدور","category":"فطائر - Pies","calories":280,"image":"round_cheese.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Cinnamon Cheese Honey","arabic_name":"جبن كرفة عسل","category":"فطائر - Pies","calories":300,"image":"cinnamon_cheese_honey.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh & Tomato","arabic_name":"لبنة طماط","category":"فطائر - Pies","calories":220,"image":"labneh_tomato.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh Cheese Nuts","arabic_name":"لبنة جبن مكسرات","category":"فطائر - Pies","calories":260,"image":"labneh_cheese_nuts.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh Cheese Honey","arabic_name":"لبنة جبن عسل","category":"فطائر - Pies","calories":280,"image":"labneh_cheese_honey.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Labneh Cheese Honey Nuts","arabic_name":"لبنة جبن عسل  مكسرات","category":"فطائر - Pies","calories":300,"image":"labneh_cheese_honey_nuts.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Round Labneh Honey Nuts","arabic_name":"فطيرة لبنه بالعسل والمكسرات مدور","category":"فطائر - Pies","calories":320,"image":"round_labneh_honey_nuts.jpg","sizes":{"صغير":12,"كبير":20}},
+  {"name":"Egg","arabic_name":"بيض","category":"فطائر - Pies","calories":180,"image":"egg.jpg","sizes":{"صغير":10,"كبير":15}},
+  {"name":"Egg & Tomato","arabic_name":"بيض طماط","category":"فطائر - Pies","calories":200,"image":"egg_tomato.jpg","sizes":{"صغير":10,"كبير":15}},
+  //اطباق راسية
+  {"name":"Mixed Pizza","arabic_name":"بيتزا مشكل","category":"اطباق راسية - Vertical Plates","calories":800,"image":"mixed_pizza.jpg","sizes":{"صغير":40,"كبير":60}},
+  {"name":"Ranch Pizza with Special Sauce","arabic_name":"بيتزا رانش مع صوص خاص","category":"اطباق راسية - Vertical Plates","calories":820,"image":"ranch_special_sauce.jpg","sizes":{"صغير":40,"كبير":60}},
+  {"name":"Vegetable Pizza","arabic_name":"بيتزا خضار","category":"اطباق راسية - Vertical Plates","calories":750,"image":"vegetable_pizza.jpg","sizes":{"صغير":40,"كبير":60}},
+  {"name":"Caesar Box","arabic_name":"بوكس القيصر","category":"اطباق راسية - Vertical Plates","calories":900,"image":"بوكس شاورما.jpg","sizes":{"صغير":50,"كبير":70}},
+  {"name":"Mini Beef","arabic_name":"ميني بوف","category":"اطباق راسية - Vertical Plates","calories":700,"image":"mini_beef.jpg","sizes":{"صغير":35,"كبير":55}},
+  {"name":"Chicken Broast","arabic_name":"بروست  دجاج","category":"اطباق راسية - Vertical Plates","calories":950,"image":"chicken_broast.jpg","sizes":{"صغير":45,"كبير":65}},
+  {"name":"Boneless Broast","arabic_name":"مسحب برست","category":"اطباق راسية - Vertical Plates","calories":900,"image":"boneless_broast.jpg","sizes":{"صغير":40,"كبير":60}},
+  {"name":"Shawarma Churqer","arabic_name":"شاورما  شورقر","category":"اطباق راسية - Vertical Plates","calories":850,"image":"shawarma_churqer.jpg","sizes":{"صغير":35,"كبير":55}},
+  {"name":"Marina Shawarma","arabic_name":"مارينا شاورما","category":"اطباق راسية - Vertical Plates","calories":870,"image":"marina_shawarma.jpg","sizes":{"صغير":35,"كبير":55}},
+  {"name":"Spicy Chicken Broast","arabic_name":"بروست  دجاج  حراق","category":"اطباق راسية - Vertical Plates","calories":970,"image":"spicy_chicken_broast.jpg","sizes":{"صغير":45,"كبير":65}},
+  {"name":"Crispy Chicken Broast","arabic_name":"بروست  دجاج  مقرمش","category":"اطباق راسية - Vertical Plates","calories":980,"image":"crispy_chicken_broast.jpg","sizes":{"صغير":45,"كبير":65}},
+  {"name":"Crispy Spicy Chicken Broast","arabic_name":"بروست  دجاج مقرمش حراق","category":"اطباق راسية - Vertical Plates","calories":1000,"image":"crispy_spicy_chicken_broast.jpg","sizes":{"صغير":45,"كبير":65}},
+  {"name":"Spicy Boneless Broast","arabic_name":"مسحب برست حراق","category":"اطباق راسية - Vertical Plates","calories":950,"image":"spicy_boneless_broast.jpg","sizes":{"صغير":40,"كبير":60}},
+  //صوص
+  {"name":"Garlic Sauce","arabic_name":"صوص الثوم","category":"صوص - Sauce","calories":50,"image":"garlic_sauce.jpg","sizes":{"صغير":5,"كبير":10}},
+  {"name":"Spicy Garlic Sauce","arabic_name":"صوص ثوم حراق","category":"صوص - Sauce","calories":55,"image":"spicy_garlic_sauce.jpg","sizes":{"صغير":5,"كبير":10}},
+  {"name":"Cheese Sauce","arabic_name":"صوص جبن","category":"صوص - Sauce","calories":60,"image":"cheese_sauce.jpg","sizes":{"صغير":5,"كبير":10}},
+  {"name":"Spicy Sauce","arabic_name":"صوص حراق","category":"صوص - Sauce","calories":55,"image":"spicy_sauce.jpg","sizes":{"صغير":5,"كبير":10}},
+  {"name":"Cocktail Sauce","arabic_name":"صوص كوكتيل","category":"صوص - Sauce","calories":50,"image":"cocktail_sauce.jpg","sizes":{"صغير":5,"كبير":10}},
+  {"name":"Caesar Sauce","arabic_name":"صوص القيصر","category":"صوص - Sauce","calories":55,"image":"caesar_sauce.jpg","sizes":{"صغير":5,"كبير":10}},
+  //برجر 
+    {"name":"Caramelized Chicken Burger","arabic_name":"برجر دجاج مكرمل","category":"برجر - Burger","calories":910,"image":"caramelized_chicken_burger.jpg","sizes":{"صغير":19,"كبير":25}},
+  {"name":"Regular Chicken Burger","arabic_name":"برجر دجاج عادي","category":"برجر - Burger","calories":1070,"image":"regular_chicken_burger.jpg","sizes":{"صغير":12,"كبير":18}},
+  {"name":"Crispy Buffalo Single Chicken Burger","arabic_name":"برجر دجاج  كرسبي بافلو سنجل","category":"برجر - Burger","calories":950,"image":"crispy_buffalo_single.jpg","sizes":{"صغير":15,"كبير":22}},
+  {"name":"Crispy Buffalo Chicken Burger Meal","arabic_name":"برجر دجاج كرسبي بافلو وجبة","category":"برجر - Burger","calories":1200,"image":"crispy_buffalo_meal.jpg","sizes":{"صغير":22,"كبير":30}},
+  {"name":"Crispy Single Ranch Chicken Burger","arabic_name":"برجر دجاج  كرسبي رانش سنجل","category":"برجر - Burger","calories":940,"image":"crispy_ranch_single.jpg","sizes":{"صغير":15,"كبير":22}},
+  {"name":"Crispy Ranch Chicken Burger Meal","arabic_name":"برجر دجاج كرسبي رانش وجبة","category":"برجر - Burger","calories":1180,"image":"crispy_ranch_meal.jpg","sizes":{"صغير":22,"كبير":30}},
+  {"name":"Maple Single Crispy Chicken Burger","arabic_name":"برجر دجاج مايبل سنجل كرسبي","category":"برجر - Burger","calories":960,"image":"maple_single_crispy.jpg","sizes":{"صغير":15,"كبير":22}},
+  {"name":"Single Crispy Chicken Burger","arabic_name":"برجر دجاج سنجل كرسبي","category":"برجر - Burger","calories":900,"image":"single_crispy.jpg","sizes":{"صغير":12,"كبير":18}},
+  {"name":"Crispy Maple Chicken Burger Meal","arabic_name":"برجر دجاج  كرسبي مايبل وجبة","category":"برجر - Burger","calories":1150,"image":"crispy_maple_meal.jpg","sizes":{"صغير":22,"كبير":30}},
+  {"name":"Crispy Chicken Burger Meal","arabic_name":"برجر دجاج كرسبي وجبة","category":"برجر - Burger","calories":1100,"image":"crispy_meal.jpg","sizes":{"صغير":20,"كبير":28}},
+  {"name":"Boneless Single Chicken Burger","arabic_name":"برجر دجاج مسحب  سنجل","category":"برجر - Burger","calories":850,"image":"boneless_single.jpg","sizes":{"صغير":12,"كبير":18}},
+  {"name":"Boneless Chicken Burger Meal","arabic_name":"برجر دجاج مسحب وجبة","category":"برجر - Burger","calories":1100,"image":"boneless_meal.jpg","sizes":{"صغير":20,"كبير":28}},
+  {"name":"Grilled Chicken Burger","arabic_name":"برجر دجاج مشوي","category":"برجر - Burger","calories":780,"image":"grilled_chicken.jpg","sizes":{"صغير":12,"كبير":18}},
+  {"name":"Double Grilled Chicken Burger","arabic_name":"برجر دجاج  مشوي دبل","category":"برجر - Burger","calories":1200,"image":"double_grilled.jpg","sizes":{"صغير":18,"كبير":25}},
+  {"name":"Chicken Burger Regular Meal","arabic_name":"برجر دجاج  عادي وجبة","category":"برجر - Burger","calories":1050,"image":"regular_meal.jpg","sizes":{"صغير":20,"كبير":28}},
+  {"name":"Grilled Chicken Burger Meal","arabic_name":"برجر دجاج مشوي وجبة","category":"برجر - Burger","calories":1080,"image":"grilled_meal.jpg","sizes":{"صغير":22,"كبير":30}},
+  {"name":"Double Grilled Chicken Burger Meal","arabic_name":"برجر دجاج مشوي دبل وجبة","category":"برجر - Burger","calories":1300,"image":"double_grilled_meal.jpg","sizes":{"صغير":25,"كبير":35}},
+  {"name":"Caramelized Chicken Burger Meal","arabic_name":"برجر دجاج مكرمل وجبة","category":"برجر - Burger","calories":1200,"image":"caramelized_meal.jpg","sizes":{"صغير":25,"كبير":35}},
+   {"name":"BBQ Kebab Pizza","arabic_name":"بيتزا باربكيو كباب","category":"بيتزا - Pizza","calories":0,"image":"bbq_kebab_pizza.jpg","sizes":{}},
+  {"name":"Tuna Pizza","arabic_name":"بيتزا تونه","category":"بيتزا - Pizza","calories":0,"image":"tuna_pizza.jpg","sizes":{}},
+  {"name":"Cheese Pizza","arabic_name":"بيتزا جبن","category":"بيتزا - Pizza","calories":0,"image":"cheese_pizza.jpg","sizes":{}},
+  {"name":"Chicken Pizza","arabic_name":"بيتزا دجاج","category":"بيتزا - Pizza","calories":0,"image":"chicken_pizza.jpg","sizes":{}},
+  {"name":"Ranch Pizza","arabic_name":"بيتزا رانش","category":"بيتزا - Pizza","calories":0,"image":"ranch_pizza.jpg","sizes":{}},
+  {"name":"Shawarma Pizza","arabic_name":"بيتزا شاورما","category":"بيتزا - Pizza","calories":0,"image":"shawarma_pizza.jpg","sizes":{}},
+  {"name":"Stuffed Crust Pizza","arabic_name":"بيتزا محشي الأطراف","category":"بيتزا - Pizza","calories":0,"image":"stuffed_crust_pizza.jpg","sizes":{}},
+  {"name":"Mortadella Pizza","arabic_name":"بيتزا مرتديلا","category":"بيتزا - Pizza","calories":0,"image":"mortadella_pizza.jpg","sizes":{}},
+  {"name":"Sausage Pizza","arabic_name":"بيتزا نقانق","category":"بيتزا - Pizza","calories":0,"image":"sausage_pizza.jpg","sizes":{}},
+];
+
+const grid = document.getElementById('grid');
+
+// إنشاء بطاقة
+function createCard(item){
+  const div=document.createElement('article');
+  div.className='card';
+  div.innerHTML=`
+    <div class="imgwrap"><img src="images/${item.image}" alt="${item.name}" onerror="this.style.opacity=.06"></div>
+    <h3>${item.arabic_name} - ${item.name}</h3>
+    <div class="meta">
+      <div class="badge">${item.category}</div>
+      <div style="text-align:left">${Object.entries(item.sizes).map(s=>s[0]+': '+s[1]+' ر.س').join(' | ')}</div>
+    </div>
+    <div style="margin-top:8px;color:var(--muted);font-size:13px">سعرات: ${item.calories}</div>
+  `;
+  // عند الضغط تفتح النافذة المنبثقة
+  div.addEventListener('click',()=>showModal(item));
+  return div;
+}
+
+// تحميل القائمة
+function loadMenu(){
+  grid.innerHTML='';
+  menuData.forEach(item=>{
+    const card = createCard(item);
+    grid.appendChild(card);
+  });
+  fadeInOnScroll();
+}
+
+// البحث
+document.getElementById('search').addEventListener('input', e=>{
+  const q=e.target.value.trim().toLowerCase();
+  Array.from(grid.children).forEach(card=>{
+    const txt=card.querySelector('h3').textContent.toLowerCase();
+    card.style.display = txt.includes(q) ? '' : 'none';
+  });
+});
+
+// تصنيف الأقسام
+document.getElementById('cat').addEventListener('change', e=>{
+  const v=e.target.value;
+  Array.from(grid.children).forEach(card=>{
+    const cat = card.querySelector('.badge').textContent;
+    card.style.display = (!v || cat===v) ? '' : 'none';
+  });
+});
+
+// تأثير ظهور تدريجي
+function fadeInOnScroll(){
+  const cards = document.querySelectorAll('.card');
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+      }
+    });
+  }, {threshold:0.1});
+  cards.forEach(card=>observer.observe(card));
+}
+
+// --- Modal ---
+const modal = document.getElementById('modal');
+const modalImg = document.getElementById('modal-img');
+const modalTitle = document.getElementById('modal-title');
+const modalCategory = document.getElementById('modal-category');
+const modalSizes = document.getElementById('modal-sizes');
+const modalCalories = document.getElementById('modal-calories');
+const modalClose = document.querySelector('.modal-close');
+
+function showModal(item){
+  modal.style.display='flex';
+  modalImg.src=`images/${item.image}`;
+  modalTitle.textContent=`${item.arabic_name} - ${item.name}`;
+  modalCategory.textContent=`القسم: ${item.category}`;
+  modalSizes.textContent=`الأحجام: ${Object.entries(item.sizes).map(s=>s[0]+': '+s[1]+' ر.س').join(' | ')}`;
+  modalCalories.textContent=`السعرات الحرارية: ${item.calories}`;
+}
+
+modalClose.addEventListener('click',()=>modal.style.display='none');
+modal.addEventListener('click', e=>{if(e.target===modal) modal.style.display='none'});
+
+loadMenu();
+</script>
+</body>
+</html>
